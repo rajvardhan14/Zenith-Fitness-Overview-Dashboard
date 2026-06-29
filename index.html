@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zenith Fitness Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">ZF</div>
+        <div>
+          <strong>Zenith Fitness</strong>
+          <span>Admin Suite</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+        <button class="nav-item" data-view="members"><i data-lucide="users"></i><span>Members</span></button>
+        <button class="nav-item" data-view="admissions"><i data-lucide="user-plus"></i><span>Admissions</span></button>
+        <button class="nav-item" data-view="renewals"><i data-lucide="refresh-cw"></i><span>Renewals</span></button>
+        <button class="nav-item" data-view="revenue"><i data-lucide="indian-rupee"></i><span>Revenue</span></button>
+        <button class="nav-item" data-view="cashbook"><i data-lucide="receipt-indian-rupee"></i><span>Cashbook</span></button>
+        <button class="nav-item" data-view="pending"><i data-lucide="wallet-cards"></i><span>Pending Amounts</span></button>
+        <button class="nav-item" data-view="expiry"><i data-lucide="calendar-clock"></i><span>Expiry Follow-up</span></button>
+        <button class="nav-item" data-view="reports"><i data-lucide="file-spreadsheet"></i><span>Reports</span></button>
+        <button class="nav-item" data-view="settings"><i data-lucide="settings"></i><span>Settings</span></button>
+      </nav>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button mobile-only" id="menuButton" aria-label="Open menu"><i data-lucide="menu"></i></button>
+        <div class="page-title">
+          <h1>Zenith Fitness Dashboard</h1>
+          <p id="periodLabel">This month</p>
+        </div>
+        <div class="top-actions">
+          <button class="secondary-button" id="printButton"><i data-lucide="printer"></i><span>Print</span></button>
+          <button class="primary-button" id="refreshButton"><i data-lucide="rotate-cw"></i><span>Refresh</span></button>
+        </div>
+      </header>
+
+      <section class="filters-panel">
+        <div class="quick-filters" id="quickFilters">
+          <button class="filter-chip" data-range="today">Today</button>
+          <button class="filter-chip" data-range="yesterday">Yesterday</button>
+          <button class="filter-chip" data-range="thisWeek">This week</button>
+          <button class="filter-chip" data-range="lastWeek">Last week</button>
+          <button class="filter-chip active" data-range="thisMonth">This month</button>
+          <button class="filter-chip" data-range="lastMonth">Last month</button>
+          <button class="filter-chip" data-range="thisYear">This year</button>
+        </div>
+        <div class="date-filters">
+          <label>From <input type="date" id="customStart"></label>
+          <label>To <input type="date" id="customEnd"></label>
+          <button class="secondary-button" id="applyCustom"><i data-lucide="calendar-range"></i><span>Apply</span></button>
+        </div>
+      </section>
+
+      <div class="status-message hidden" id="statusMessage"></div>
+      <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="spinner"></div>
+        <span>Loading business data</span>
+      </div>
+
+      <section class="view active" id="dashboardView">
+        <div class="summary-grid" id="dashboardCards"></div>
+        <div class="chart-grid">
+          <article class="chart-panel wide">
+            <div class="panel-header"><h2>Monthly Revenue</h2></div>
+            <canvas id="dashboardRevenueChart"></canvas>
+          </article>
+          <article class="chart-panel">
+            <div class="panel-header"><h2>Collection Split</h2></div>
+            <canvas id="dashboardCollectionChart"></canvas>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="membersView">
+        <div class="section-header">
+          <div><h2>Members</h2><p>Search and filter active, expired, and payment status records.</p></div>
+          <button class="secondary-button export-button" data-table="membersTable"><i data-lucide="download"></i><span>Export CSV</span></button>
+        </div>
+        <div class="controls-grid">
+          <input type="search" id="memberNameSearch" placeholder="Search name">
+          <input type="search" id="memberMobileSearch" placeholder="Search mobile">
+          <select id="memberPlanFilter"><option value="">All plans</option></select>
+          <select id="memberStatusFilter"><option value="">Active or expired</option><option>Active</option><option>Expired</option></select>
+          <select id="memberPaymentFilter"><option value="">All payments</option><option>Paid</option><option>Pending</option><option>Partial</option></select>
+        </div>
+        <div class="table-panel"><table id="membersTable"></table></div>
+      </section>
+
+      <section class="view" id="admissionsView">
+        <div class="section-header"><div><h2>Admissions Report</h2><p>New joins by period, plan, gender, and age band.</p></div></div>
+        <div class="summary-grid" id="admissionCards"></div>
+        <div class="chart-grid">
+          <article class="chart-panel wide"><div class="panel-header"><h2>Admissions Per Month</h2></div><canvas id="admissionsMonthChart"></canvas></article>
+          <article class="chart-panel"><div class="panel-header"><h2>Plan-wise Admissions</h2></div><canvas id="admissionsPlanChart"></canvas></article>
+        </div>
+      </section>
+
+      <section class="view" id="renewalsView">
+        <div class="section-header"><div><h2>Renewals Report</h2><p>Renewed, expired, and pending renewal performance.</p></div></div>
+        <div class="summary-grid" id="renewalCards"></div>
+        <div class="chart-grid">
+          <article class="chart-panel wide"><div class="panel-header"><h2>Month-wise Renewals</h2></div><canvas id="renewalsMonthChart"></canvas></article>
+          <article class="chart-panel"><div class="panel-header"><h2>Renewal Percentage</h2></div><canvas id="renewalPercentChart"></canvas></article>
+        </div>
+      </section>
+
+      <section class="view" id="revenueView">
+        <div class="section-header">
+          <div><h2>Revenue Report</h2><p>Day, week, month, payment mode, admission, and renewal revenue.</p></div>
+          <button class="secondary-button" id="downloadSummary"><i data-lucide="file-down"></i><span>Monthly CSV</span></button>
+        </div>
+        <div class="summary-grid" id="revenueCards"></div>
+        <div class="chart-grid">
+          <article class="chart-panel wide"><div class="panel-header"><h2>Month-wise Revenue</h2></div><canvas id="revenueMonthChart"></canvas></article>
+          <article class="chart-panel wide"><div class="panel-header"><h2>Daily Revenue</h2></div><canvas id="revenueDailyChart"></canvas></article>
+          <article class="chart-panel"><div class="panel-header"><h2>Cash vs Online</h2></div><canvas id="cashOnlineChart"></canvas></article>
+          <article class="chart-panel"><div class="panel-header"><h2>Admission vs Renewal</h2></div><canvas id="admissionRenewalChart"></canvas></article>
+        </div>
+      </section>
+
+      <section class="view" id="cashbookView">
+        <div class="section-header">
+          <div><h2>Cashbook</h2><p>Daily collection entries from cash, UPI, online, and other modes.</p></div>
+          <button class="secondary-button export-button" data-table="cashbookTable"><i data-lucide="download"></i><span>Export CSV</span></button>
+        </div>
+        <div class="summary-grid" id="cashbookCards"></div>
+        <div class="table-panel"><table id="cashbookTable"></table></div>
+      </section>
+
+      <section class="view" id="pendingView">
+        <div class="section-header">
+          <div><h2>Pending Amounts</h2><p>Outstanding balances with WhatsApp reminders.</p></div>
+          <button class="secondary-button export-button" data-table="pendingTable"><i data-lucide="download"></i><span>Export CSV</span></button>
+        </div>
+        <div class="summary-grid" id="pendingCards"></div>
+        <div class="table-panel"><table id="pendingTable"></table></div>
+      </section>
+
+      <section class="view" id="expiryView">
+        <div class="section-header">
+          <div><h2>Expiry & Follow-up</h2><p>Upcoming expiries, expired members, and follow-up actions.</p></div>
+          <button class="secondary-button export-button" data-table="expiryTable"><i data-lucide="download"></i><span>Export CSV</span></button>
+        </div>
+        <div class="summary-grid" id="expiryCards"></div>
+        <div class="table-panel"><table id="expiryTable"></table></div>
+      </section>
+
+      <section class="view" id="reportsView">
+        <div class="section-header"><div><h2>Reports</h2><p>Current period business snapshot.</p></div></div>
+        <div class="summary-grid" id="reportsCards"></div>
+        <div class="table-panel"><table id="reportsTable"></table></div>
+      </section>
+
+      <section class="view" id="settingsView">
+        <div class="settings-panel">
+          <h2>Settings</h2>
+          <div class="settings-row"><span>API source</span><code id="apiUrlText"></code></div>
+          <div class="settings-row"><span>Last refresh</span><strong id="lastRefreshText">Not loaded</strong></div>
+          <div class="settings-row"><span>Records loaded</span><strong id="recordCountText">0</strong></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
